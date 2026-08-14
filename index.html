@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Letters</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    overflow: hidden;
+    background: #f7f3ea;
+    color: #50574c;
+    font-family: Georgia, serif;
+}
+
+.page {
+    min-height: 100vh;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 25px;
+}
+
+.page.active {
+    display: flex;
+}
+
+.card {
+    width: 100%;
+    max-width: 500px;
+}
+
+.logo {
+    font-size: 28px;
+    margin-bottom: 45px;
+    letter-spacing: 2px;
+    color: #68735f;
+}
+
+.small {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #9a9b91;
+    margin-bottom: 20px;
+}
+
+h1 {
+    font-size: clamp(40px, 9vw, 65px);
+    font-weight: normal;
+    line-height: 1.08;
+    margin: 0 0 20px;
+}
+
+h2 {
+    font-size: 36px;
+    font-weight: normal;
+}
+
+p {
+    font-size: 17px;
+    line-height: 1.8;
+    color: #77796f;
+}
+
+button {
+    border: none;
+    border-radius: 50px;
+    padding: 15px 34px;
+    margin-top: 25px;
+    background: #87947d;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+button:hover {
+    transform: translateY(-3px);
+}
+
+/* balloons */
+
+.balloon {
+    position: fixed;
+    bottom: -120px;
+    width: 55px;
+    height: 70px;
+    border-radius: 50%;
+    cursor: pointer;
+    animation: rise 8s linear forwards;
+    z-index: 2;
+}
+
+.balloon::after {
+    content: "";
+    position: absolute;
+    width: 1px;
+    height: 80px;
+    background: #777;
+    left: 50%;
+    top: 68px;
+}
+
+@keyframes rise {
+    from {
+        transform: translateY(0) rotate(-5deg);
+    }
+
+    to {
+        transform: translateY(-120vh) rotate(5deg);
+    }
+}
+
+/* music */
+
+.music-card {
+    background: rgba(255,255,255,.65);
+    padding: 30px;
+    border-radius: 25px;
+    margin-top: 25px;
+}
+
+.music-icon {
+    font-size: 50px;
+}
+
+.music-status {
+    font-size: 13px;
+    color: #999;
+    margin-top: 12px;
+}
+
+/* letter */
+
+.letter {
+    background: #fffdf8;
+    padding: 35px 25px;
+    border-radius: 22px;
+    box-shadow: 0 15px 50px rgba(70,70,60,.1);
+}
+
+.letter h2 {
+    margin-top: 0;
+}
+
+.heart {
+    font-size: 27px;
+    margin: 15px;
+}
+
+/* confetti */
+
+.confetti {
+    position: fixed;
+    width: 8px;
+    height: 13px;
+    top: -20px;
+    z-index: 20;
+    animation: fall 3s linear forwards;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+.fade {
+    animation: fade .7s ease;
+}
+
+@keyframes fade {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HOME -->
+
+<section class="page active" id="home">
+
+    <div class="card fade">
+
+        <div class="logo">
+            ♡ Letters
+        </div>
+
+        <div class="small">
+            A little something for you
+        </div>
+
+        <h1>
+            Someone has<br>
+            something to tell you.
+        </h1>
+
+        <p>
+            Take a moment.<br>
+            This one is just for you.
+        </p>
+
+        <button onclick="start()">
+            Open 💌
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- BALLOONS -->
+
+<section class="page" id="balloons">
+
+    <div class="card fade">
+
+        <div class="logo">
+            ♡ Letters
+        </div>
+
+        <div class="small">
+            A tiny surprise
+        </div>
+
+        <h1>
+            Catch a balloon 🎈
+        </h1>
+
+        <p>
+            Tap one before you continue.
+        </p>
+
+        <button onclick="goMusic()">
+            Continue
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- MUSIC -->
+
+<section class="page" id="music">
+
+    <div class="card fade">
+
+        <div class="logo">
+            ♡ Letters
+        </div>
+
+        <div class="small">
+            Before your letter
+        </div>
+
+        <h1>
+            A little song for you 🎧
+        </h1>
+
+        <div class="music-card">
+
+            <div class="music-icon">
+                ♪
+            </div>
+
+            <p>
+                Take a moment<br>
+                and listen.
+            </p>
+
+            <audio id="song" src="music.mp3"></audio>
+
+            <button onclick="playMusic()">
+                ▶ Play
+            </button>
+
+            <div class="music-status" id="status">
+                Music is ready.
+            </div>
+
+        </div>
+
+        <button id="letterButton"
+                onclick="openLetter()"
+                style="display:none;">
+            Open my letter 💌
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- LETTER -->
+
+<section class="page" id="letter">
+
+    <div class="card fade">
+
+        <div class="logo">
+            ♡ Letters
+        </div>
+
+        <div class="letter">
+
+            <div class="heart">
+                ♡
+            </div>
+
+            <div class="small">
+                A message for you
+            </div>
+
+            <h2>
+                Happy Birthday 🎂
+            </h2>
+
+            <p>
+                I hope this little letter
+                makes you smile today.
+            </p>
+
+            <p>
+                I hope this new year brings you
+                beautiful memories, unexpected
+                happiness, and everything you've
+                been wishing for.
+            </p>
+
+            <p>
+                You deserve all the good things
+                coming your way.
+            </p>
+
+            <div class="heart">
+                ♡
+            </div>
+
+            <button onclick="surprise()">
+                There's more... 🎁
+            </button>
+
+            <div id="surpriseText"
+                 style="display:none;">
+
+                <h2>
+                    ✨ Surprise!
+                </h2>
+
+                <p>
+                    This was made especially
+                    for you.
+                </p>
+
+                <p>
+                    Happy Birthday 🤍
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<script>
+
+/* page navigation */
+
+function showPage(id) {
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+}
+
+
+/* start */
+
+function start() {
+
+    showPage("balloons");
+
+    createBalloons();
+
+}
+
+
+/* balloons */
+
+const balloonColors = [
+    "#c8d5bd",
+    "#e5c8c5",
+    "#d5c7dc",
+    "#c7d8df",
+    "#e3d3b9"
+];
+
+function createBalloons() {
+
+    for (let i = 0; i < 12; i++) {
+
+        setTimeout(() => {
+
+            const balloon =
+                document.createElement("div");
+
+            balloon.className = "balloon";
+
+            balloon.style.left =
+                Math.random() * 95 + "vw";
+
+            balloon.style.background =
+                balloonColors[
+                    Math.floor(
+                        Math.random() *
+                        balloonColors.length
+                    )
+                ];
+
+            balloon.style.animationDuration =
+                (6 + Math.random() * 5) + "s";
+
+            balloon.onclick = () => {
+
+                popBalloon(balloon);
+
+            };
+
+            document.body.appendChild(balloon);
+
+            setTimeout(() => {
+                balloon.remove();
+            }, 12000);
+
+        }, i * 400);
+
+    }
+
+}
+
+
+/* pop balloon */
+
+function popBalloon(balloon) {
+
+    const rect =
+        balloon.getBoundingClientRect();
+
+    balloon.remove();
+
+    for (let i = 0; i < 12; i++) {
+
+        const piece =
+            document.createElement("div");
+
+        piece.className = "confetti";
+
+        piece.style.left =
+            rect.left + "px";
+
+        piece.style.top =
+            rect.top + "px";
+
+        piece.style.background =
+            balloonColors[
+                Math.floor(
+                    Math.random() *
+                    balloonColors.length
+                )
+            ];
+
+        document.body.appendChild(piece);
+
+        setTimeout(() => {
+            piece.remove();
+        }, 3000);
+
+    }
+
+}
+
+
+/* music page */
+
+function goMusic() {
+
+    showPage("music");
+
+}
+
+
+/* music */
+
+function playMusic() {
+
+    const song =
+        document.getElementById("song");
+
+    song.play();
+
+    document.getElementById("status")
+        .innerHTML =
+        "Now playing... ♡";
+
+    document.getElementById("letterButton")
+        .style.display =
+        "inline-block";
+
+}
+
+
+/* letter */
+
+function openLetter() {
+
+    showPage("letter");
+
+    celebrate();
+
+}
+
+
+/* celebration */
+
+function celebrate() {
+
+    for (let i = 0; i < 50; i++) {
+
+        setTimeout(() => {
+
+            const piece =
+                document.createElement("div");
+
+            piece.className = "confetti";
+
+            piece.style.left =
+                Math.random() * 100 + "vw";
+
+            piece.style.background =
+                balloonColors[
+                    Math.floor(
+                        Math.random() *
+                        balloonColors.length
+                    )
+                ];
+
+            document.body.appendChild(piece);
+
+            setTimeout(() => {
+                piece.remove();
+            }, 3000);
+
+        }, i * 20);
+
+    }
+
+}
+
+
+/* final surprise */
+
+function surprise() {
+
+    document.getElementById(
+        "surpriseText"
+    ).style.display = "block";
+
+    celebrate();
+
+}
+
+</script>
+
+</body>
+</html>
